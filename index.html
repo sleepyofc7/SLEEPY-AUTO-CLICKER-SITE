@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sleepy Clicker – auto clicker e gravador de macros para Windows</title>
+<meta name="description" content="Sleepy Clicker é um auto clicker e gravador de macros leve para Windows 10 e 11, feito em C++ nativo. Sem Electron, com atalhos personalizáveis.">
+<meta property="og:title" content="Sleepy Clicker">
+<meta property="og:description" content="Auto clicker e gravador de macros leve para Windows 10 e 11.">
+<link rel="icon" type="image/png" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --night: #150f26;
+    --night-2: #1d1536;
+    --night-3: #2a1f4d;
+    --violet: #8b5cf6;
+    --violet-deep: #6d3fe0;
+    --lilac: #c9b8ff;
+    --moon: #f1ecff;
+    --muted: #a99fcb;
+    --line: #3a2d66;
+    --display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+    --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--night);
+    color: var(--moon);
+    font-family: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--lilac); }
+  a:hover { color: #fff; }
+  :focus-visible { outline: 3px solid var(--lilac); outline-offset: 3px; border-radius: 6px; }
+  .wrap { width: min(1080px, 100% - 2.5rem); margin-inline: auto; }
+
+  /* ---------- Top bar ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 0; }
+  .brand { display: flex; align-items: center; gap: .65rem; font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--moon); text-decoration: none; }
+  .brand img { width: 38px; height: 38px; }
+  .top nav { display: flex; gap: 1.4rem; }
+  .top nav a { color: var(--muted); text-decoration: none; font-weight: 500; font-size: .98rem; }
+  .top nav a:hover { color: var(--moon); }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    background:
+      radial-gradient(ellipse 60% 70% at 78% 40%, rgba(139,92,246,.28), transparent 70%),
+      var(--night);
+    overflow: hidden;
+  }
+  .hero::before { /* poucas estrelas fixas */
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%, var(--lilac) 50%, transparent 51%),
+      radial-gradient(1px 1px at 31% 68%, var(--moon) 50%, transparent 51%),
+      radial-gradient(2px 2px at 48% 14%, var(--lilac) 50%, transparent 51%),
+      radial-gradient(1px 1px at 64% 82%, var(--moon) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 18%, var(--lilac) 50%, transparent 51%),
+      radial-gradient(1px 1px at 6% 80%, var(--moon) 50%, transparent 51%);
+    opacity: .7;
+  }
+  .hero-grid { position: relative; display: grid; grid-template-columns: 1.05fr .95fr; gap: 3rem; align-items: center; padding: 3rem 0 5rem; }
+  h1 {
+    font-family: var(--display); font-weight: 800; font-size: clamp(2.6rem, 6vw, 4.4rem);
+    line-height: 1.02; letter-spacing: -.02em; margin: 0 0 1.2rem;
+  }
+  .lead { color: var(--muted); font-size: 1.2rem; max-width: 34rem; margin: 0 0 2rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: .8rem; align-items: center; }
+  .btn {
+    display: inline-flex; align-items: center; gap: .55rem;
+    font: 600 1.02rem var(--body); text-decoration: none; cursor: pointer;
+    padding: .85rem 1.4rem; border-radius: 12px; border: 2px solid transparent;
+  }
+  .btn-primary { background: var(--violet); color: #fff; box-shadow: 0 8px 26px -8px rgba(139,92,246,.8); }
+  .btn-primary:hover { background: var(--violet-deep); color: #fff; }
+  .btn-ghost { border-color: var(--line); color: var(--moon); background: transparent; }
+  .btn-ghost:hover { border-color: var(--lilac); color: #fff; }
+  .meta { margin-top: 1.1rem; color: var(--muted); font-size: .95rem; }
+
+  /* ---------- Demo ao vivo ---------- */
+  .demo {
+    background: var(--night-2); border: 1px solid var(--line); border-radius: 22px;
+    padding: 1.4rem; box-shadow: 0 30px 60px -30px rgba(0,0,0,.7);
+  }
+  .demo-head { display: flex; align-items: center; gap: .7rem; margin-bottom: 1rem; }
+  .demo-head img { width: 44px; height: 44px; animation: bob 5s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-3deg); } }
+  .demo-head strong { font-family: var(--display); font-size: 1.1rem; }
+  .demo-head span { display: block; color: var(--muted); font-size: .88rem; line-height: 1.3; }
+  .pad {
+    position: relative; height: 170px; border-radius: 14px; overflow: hidden;
+    background: var(--night); border: 1px dashed var(--line);
+    display: grid; place-items: center; text-align: center;
+  }
+  .pad .count { font-family: var(--display); font-weight: 800; font-size: 3.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+  .pad .count-label { color: var(--muted); font-size: .9rem; margin-top: .3rem; }
+  .ring { position: absolute; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--violet); pointer-events: none; animation: ring .6s ease-out forwards; }
+  @keyframes ring { to { transform: scale(5); opacity: 0; } }
+  .controls { display: flex; flex-direction: column; gap: .9rem; margin-top: 1.1rem; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .row label { font-weight: 500; font-size: .95rem; }
+  .row output { font-variant-numeric: tabular-nums; color: var(--lilac); font-weight: 600; min-width: 5.5rem; text-align: right; }
+  input[type=range] { flex: 1; accent-color: var(--violet); height: 28px; }
+  .toggle { width: 100%; justify-content: center; }
+  .toggle[aria-pressed="true"] { background: var(--night-3); border-color: var(--violet); color: #fff; box-shadow: none; }
+  .demo-note { margin: .9rem 0 0; color: var(--muted); font-size: .85rem; }
+
+  /* ---------- Seções ---------- */
+  section { padding: 5rem 0; }
+  .alt { background: var(--night-2); }
+  h2 { font-family: var(--display); font-weight: 700; font-size: clamp(1.9rem, 4vw, 2.7rem); line-height: 1.1; letter-spacing: -.015em; margin: 0 0 .8rem; }
+  .sub { color: var(--muted); max-width: 38rem; margin: 0 0 3rem; }
+
+  .features { display: grid; grid-template-columns: 1fr 1fr; column-gap: 4rem; }
+  .feat { padding: 1.5rem 0; border-top: 1px solid var(--line); }
+  .feat h3 { font-family: var(--display); font-size: 1.3rem; margin: 0 0 .35rem; }
+  .feat p { margin: 0; color: var(--muted); max-width: 30rem; }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 1.2rem; counter-reset: s; max-width: 44rem; }
+  .steps li { counter-increment: s; display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; align-items: start; }
+  .steps li::before {
+    content: counter(s); display: grid; place-items: center; width: 2.6rem; height: 2.6rem; border-radius: 50%;
+    background: var(--night-3); border: 1px solid var(--violet); font-family: var(--display); font-weight: 700;
+  }
+  .steps strong { display: block; font-family: var(--display); font-size: 1.15rem; }
+  .steps span { color: var(--muted); }
+  kbd { font: 600 .85em var(--body); background: var(--night-3); border: 1px solid var(--line); border-bottom-width: 3px; padding: .05em .45em; border-radius: 6px; }
+
+  .specs { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 0; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+  .spec { padding: 1.4rem 1.5rem; border-right: 1px solid var(--line); }
+  .spec:last-child { border-right: 0; }
+  .spec dt { color: var(--muted); font-size: .9rem; }
+  .spec dd { margin: .2rem 0 0; font-family: var(--display); font-weight: 700; font-size: 1.3rem; }
+
+  details { border-top: 1px solid var(--line); padding: 1.1rem 0; max-width: 46rem; }
+  details:last-of-type { border-bottom: 1px solid var(--line); }
+  summary { cursor: pointer; font-family: var(--display); font-weight: 700; font-size: 1.15rem; }
+  details p { color: var(--muted); margin: .7rem 0 0; }
+
+  .cta { text-align: center; }
+  .cta img { width: 96px; height: 96px; }
+  .cta h2 { margin-top: 1rem; }
+  .cta .sub { margin-inline: auto; }
+  .cta .actions { justify-content: center; }
+
+  footer { border-top: 1px solid var(--line); padding: 2rem 0 3rem; color: var(--muted); font-size: .92rem; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
+
+  @media (max-width: 860px) {
+    .hero-grid { grid-template-columns: 1fr; gap: 2.5rem; padding-bottom: 3.5rem; }
+    .features { grid-template-columns: 1fr; }
+    .spec { border-right: 0; border-bottom: 1px solid var(--line); }
+    .spec:last-child { border-bottom: 0; }
+    .top nav { display: none; }
+    section { padding: 3.5rem 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .demo-head img { animation: none; }
+    .ring { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#"><img src="assets/logo.png" alt="">Sleepy Clicker</a>
+      <nav aria-label="Seções">
+        <a href="#recursos">Recursos</a>
+        <a href="#como-usar">Como usar</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+    </div>
+
+    <div class="hero-grid">
+      <div>
+        <h1>Clique por horas sem tirar o dedo do mouse.</h1>
+        <p class="lead">Sleepy Clicker é um auto clicker e gravador de macros para Windows. Pequeno, rápido e sem instalador: você abre e usa.</p>
+        <div class="actions">
+          <!-- TROQUE o link abaixo pelo da sua página de Releases no GitHub -->
+          <a class="btn btn-primary" id="download" href="https://github.com/SEU-USUARIO/SEU-REPOSITORIO/releases/latest">Baixar para Windows</a>
+          <a class="btn btn-ghost" id="repo" href="https://github.com/SEU-USUARIO/SEU-REPOSITORIO">Ver no GitHub</a>
+        </div>
+        <p class="meta">Windows 10 e 11 · cerca de 180 KB · grátis</p>
+      </div>
+
+      <div class="demo" aria-label="Demonstração do auto clicker">
+        <div class="demo-head">
+          <img src="assets/logo.png" alt="">
+          <div><strong>Teste aqui</strong><span>Uma amostra do que o app faz</span></div>
+        </div>
+        <div class="pad" id="pad">
+          <div>
+            <div class="count" id="count" aria-live="off">0</div>
+            <div class="count-label">cliques</div>
+          </div>
+        </div>
+        <div class="controls">
+          <div class="row">
+            <label for="interval">Intervalo</label>
+            <input type="range" id="interval" min="50" max="1000" step="10" value="200">
+            <output id="intervalOut" for="interval">200 ms</output>
+          </div>
+          <button class="btn btn-primary toggle" id="toggle" type="button" aria-pressed="false">Ligar</button>
+        </div>
+        <p class="demo-note">Isto é só uma simulação no navegador. O app de verdade clica no seu Windows.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="recursos">
+    <div class="wrap">
+      <h2>Feito para fazer pouco e fazer bem</h2>
+      <p class="sub">Dois jobs: clicar sozinho e repetir o que você gravou. O resto fica fora do caminho.</p>
+      <div class="features">
+        <div class="feat">
+          <h3>Auto clicker</h3>
+          <p>Escolha o intervalo entre os cliques e qual botão do mouse usar. Liga e desliga com um atalho, mesmo com outro programa em primeiro plano.</p>
+        </div>
+        <div class="feat">
+          <h3>Gravador de macros</h3>
+          <p>Grave uma sequência de ações uma vez e reproduza quantas vezes precisar.</p>
+        </div>
+        <div class="feat">
+          <h3>Atalhos personalizáveis</h3>
+          <p>Defina suas teclas, com Ctrl, Shift ou Alt. O app salva a sua escolha, avisa se duas ações usarem o mesmo atalho e deixa você voltar ao padrão.</p>
+        </div>
+        <div class="feat">
+          <h3>Leve de verdade</h3>
+          <p>Escrito em C++ com a API nativa do Windows. Sem Electron, sem navegador embutido, sem consumir memória à toa.</p>
+        </div>
+        <div class="feat">
+          <h3>Visual roxo e escuro</h3>
+          <p>Interface compacta em preto e cinza-escuro com detalhes roxos, e dá para trocar o papel de parede da janela.</p>
+        </div>
+        <div class="feat">
+          <h3>Configuração em arquivo</h3>
+          <p>Intervalo, botão do mouse, atalhos e aparência ficam salvos em um <code>config.ini</code> ao lado do programa.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="como-usar" class="alt">
+    <div class="wrap">
+      <h2>Como usar</h2>
+      <p class="sub">Menos de um minuto do download ao primeiro clique.</p>
+      <ol class="steps">
+        <li><div><strong>Baixe e extraia o ZIP</strong><span>Mantenha <code>SleepyClicker.exe</code>, <code>config.ini</code> e as imagens juntos na mesma pasta.</span></div></li>
+        <li><div><strong>Abra o SleepyClicker.exe</strong><span>Não precisa instalar nada.</span></div></li>
+        <li><div><strong>Ajuste o intervalo e o botão do mouse</strong><span>Defina quantos milissegundos entre um clique e outro.</span></div></li>
+        <li><div><strong>Use os atalhos</strong><span>Ligue o auto clicker, grave ou reproduza macros com as teclas que você escolheu, por exemplo <kbd>F6</kbd>, <kbd>F7</kbd>, <kbd>F8</kbd> e <kbd>F9</kbd>.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="requisitos">
+    <div class="wrap">
+      <h2>Em números</h2>
+      <p class="sub">O que você precisa para rodar.</p>
+      <dl class="specs" style="margin:0">
+        <div class="spec"><dt>Sistema</dt><dd>Windows 10 e 11</dd></div>
+        <div class="spec"><dt>Tamanho do programa</dt><dd>~180 KB</dd></div>
+        <div class="spec"><dt>Instalação</dt><dd>Nenhuma</dd></div>
+        <div class="spec"><dt>Feito com</dt><dd>C++17 e Win32</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="duvidas" class="alt">
+    <div class="wrap">
+      <h2>Dúvidas comuns</h2>
+      <p class="sub">&nbsp;</p>
+      <details>
+        <summary>O Windows mostrou um aviso ao abrir. É seguro?</summary>
+        <p>Programas pequenos e sem assinatura digital costumam disparar o aviso “O Windows protegeu seu computador”. Se você baixou do repositório oficial, clique em <strong>Mais informações</strong> e depois em <strong>Executar assim mesmo</strong>. O código-fonte está no GitHub para você conferir.</p>
+      </details>
+      <details>
+        <summary>O antivírus acusou algo. E agora?</summary>
+        <p>Programas que simulam cliques e teclas às vezes são marcados por engano, porque usam as mesmas funções que alguns malwares. Se quiser ter certeza, compile você mesmo a partir do código-fonte.</p>
+      </details>
+      <details>
+        <summary>Funciona em jogos?</summary>
+        <p>Depende do jogo. Alguns têm proteção anti-trapaça que bloqueia ou pune cliques automáticos. Leia as regras do jogo antes de usar e use por sua conta e risco.</p>
+      </details>
+      <details>
+        <summary>Funciona em Mac ou Linux?</summary>
+        <p>Não. O Sleepy Clicker usa a API nativa do Windows, então roda só em Windows 10 e 11.</p>
+      </details>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <img src="assets/logo.png" alt="Logo do Sleepy Clicker: uma lua roxa com um cursor e três Zs">
+      <h2>Deixe o mouse trabalhando por você</h2>
+      <p class="sub">Baixe, extraia e clique. É só isso.</p>
+      <div class="actions">
+        <a class="btn btn-primary" id="download2" href="https://github.com/SEU-USUARIO/SEU-REPOSITORIO/releases/latest">Baixar para Windows</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Sleepy Clicker · feito por você, para quem tem coisa melhor para fazer.</span>
+    <a href="https://github.com/SEU-USUARIO/SEU-REPOSITORIO">Código no GitHub</a>
+  </div>
+</footer>
+
+<script>
+  // Demonstração: simula o auto clicker no navegador
+  (function () {
+    var slider = document.getElementById('interval');
+    var out = document.getElementById('intervalOut');
+    var btn = document.getElementById('toggle');
+    var countEl = document.getElementById('count');
+    var pad = document.getElementById('pad');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var count = 0, timer = null;
+
+    function tick() {
+      count++;
+      countEl.textContent = count;
+      if (!reduce) {
+        var r = document.createElement('span');
+        r.className = 'ring';
+        r.style.left = (10 + Math.random() * 80) + '%';
+        r.style.top = (10 + Math.random() * 80) + '%';
+        pad.appendChild(r);
+        setTimeout(function () { r.remove(); }, 650);
+      }
+    }
+    function start() {
+      timer = setInterval(tick, Number(slider.value));
+      btn.textContent = 'Desligar';
+      btn.setAttribute('aria-pressed', 'true');
+    }
+    function stop() {
+      clearInterval(timer); timer = null;
+      btn.textContent = 'Ligar';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    btn.addEventListener('click', function () { timer ? stop() : start(); });
+    slider.addEventListener('input', function () {
+      out.textContent = slider.value + ' ms';
+      if (timer) { clearInterval(timer); timer = setInterval(tick, Number(slider.value)); }
+    });
+    document.addEventListener('visibilitychange', function () { if (document.hidden && timer) stop(); });
+  })();
+</script>
+</body>
+</html>
